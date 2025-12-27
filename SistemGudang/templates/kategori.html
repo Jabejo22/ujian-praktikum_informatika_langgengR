@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+
+{% block title %}Kelola Kategori - GudangPro{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center fade-in">
+    <!-- Form Tambah Kategori -->
+    <div class="col-md-4 mb-4">
+        <div class="card shadow-sm h-100">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0"><i class="fas fa-plus-circle me-2"></i>Tambah Kategori</h5>
+            </div>
+            <div class="card-body">
+                <form method="POST">
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Nama Kategori</label>
+                        <input type="text" name="nama" class="form-control" placeholder="Contoh: Elektronik" required autofocus>
+                        <div class="form-text">Pastikan nama kategori unik.</div>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="fas fa-save me-1"></i> Simpan
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tabel Daftar Kategori -->
+    <div class="col-md-8">
+        <div class="card shadow-sm">
+            <div class="card-header bg-white py-3">
+                <h5 class="mb-0"><i class="fas fa-tags me-2 text-primary"></i>Daftar Kategori</h5>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover table-striped mb-0 align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>ID</th>
+                            <th>Nama Kategori</th>
+                            <th class="text-end">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for kat in kategori_list %}
+                        <tr>
+                            <td>{{ kat.id }}</td>
+                            <td class="fw-bold">{{ kat.nama }}</td>
+                            <td class="text-end">
+                                <form action="{{ url_for('hapus_kategori', id=kat.id) }}" method="POST" class="d-inline" onsubmit="return confirm('Yakin ingin menghapus kategori ini? Barang yang terhubung akan kehilangan kategorinya.');">
+                                    <button type="submit" class="btn btn-danger btn-sm" title="Hapus"><i class="fas fa-trash"></i></button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="3" class="text-center py-4 text-muted">Belum ada kategori yang ditambahkan.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

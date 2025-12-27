@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+
+{% block title %}Daftar Return - GudangPro{% endblock %}
+
+{% block content %}
+<div class="row">
+    <!-- Form Input Return -->
+    <div class="col-md-4 mb-4">
+        <div class="card shadow-sm">
+            <div class="card-header bg-danger text-white">
+                <h5 class="mb-0"><i class="fas fa-undo me-2"></i>Input Return</h5>
+            </div>
+            <div class="card-body">
+                <form method="POST">
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Barang</label>
+                        <select name="barang_id" class="form-select" required>
+                            <option value="">-- Pilih Barang --</option>
+                            {% for b in barang_list %}
+                            <option value="{{ b.id }}">{{ b.nama_barang }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Jumlah Kembali</label>
+                        <input type="number" name="jumlah" class="form-control" min="1" value="1" required>
+                        <div class="form-text">Stok akan otomatis bertambah.</div>
+                    </div>
+                    <div class="d-grid">
+                        <button type="submit" class="btn btn-danger">Simpan Return</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tabel Riwayat Return -->
+    <div class="col-md-8">
+        <div class="card shadow-sm">
+            <div class="card-header bg-white py-3">
+                <h5 class="mb-0"><i class="fas fa-history me-2 text-danger"></i>Riwayat Pengembalian</h5>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover table-striped mb-0 align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Tanggal</th>
+                            <th>Barang</th>
+                            <th>Jumlah</th>
+                            <th>Petugas</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for r in returns %}
+                        <tr>
+                            <td>{{ r.tanggal.strftime('%d-%m-%Y %H:%M') }}</td>
+                            <td class="fw-bold">{{ r.barang.nama_barang }}</td>
+                            <td><span class="badge bg-danger">+ {{ r.jumlah }}</span></td>
+                            <td><small class="text-muted">{{ r.user.username }}</small></td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="4" class="text-center py-3 text-muted">Belum ada data return.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

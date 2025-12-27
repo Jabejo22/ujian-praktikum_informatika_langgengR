@@ -1,0 +1,137 @@
+{% extends "base.html" %}
+
+{% block title %}Pesanan Kembali - GudangPro{% endblock %}
+
+{% block content %}
+<div class="card shadow-sm fade-in">
+    <div class="card-header bg-warning text-dark">
+        <h5 class="mb-0"><i class="fas fa-history me-2"></i>Form Pesanan Kembali (Backorder)</h5>
+    </div>
+    <div class="card-body">
+        <div class="alert alert-info mb-4">
+            <i class="fas fa-info-circle me-2"></i> Gunakan form ini untuk mencatat pesanan pelanggan yang stoknya belum tersedia.
+        </div>
+        <form method="POST">
+            <div class="row mb-4">
+                <div class="col-md-6">
+                    <label class="form-label fw-bold">Nama Pelanggan</label>
+                    <input type="text" name="pelanggan" class="form-control" placeholder="Nama Pelanggan" required>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label fw-bold">Tanggal Pesanan</label>
+                    <input type="date" name="tanggal" class="form-control" required>
+                </div>
+            </div>
+
+            <h6 class="fw-bold mb-3">Daftar Barang Backorder</h6>
+            <div class="table-responsive mb-3">
+                <table class="table table-bordered align-middle" id="tabelBarang">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Nama Barang</th>
+                            <th width="150">Jumlah Pesan</th>
+                            <th width="50" class="text-center">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>
+                                <select name="barang_id[]" class="form-select" required>
+                                    <option value="">-- Pilih Barang --</option>
+                                    {% for barang in barang_list %}
+                                    <option value="{{ barang.id }}">{{ barang.nama_barang }} (Stok: {{ barang.stok }})</option>
+                                    {% endfor %}
+                                </select>
+                            </td>
+                            <td>
+                                <input type="number" name="jumlah[]" class="form-control" min="1" value="1" required>
+                            </td>
+                            <td class="text-center">
+                                <button type="button" class="btn btn-danger btn-sm remove-row" disabled><i class="fas fa-trash"></i></button>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            
+            <button type="button" class="btn btn-outline-warning text-dark btn-sm mb-4" id="addRow">
+                <i class="fas fa-plus me-1"></i> Tambah Baris
+            </button>
+
+            <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                <a href="{{ url_for('dashboard') }}" class="btn btn-outline-secondary me-md-2">Batal</a>
+                <button type="submit" class="btn btn-warning px-4">Simpan Backorder</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Daftar Backorder Pending -->
+<div class="card shadow-sm mt-4 fade-in">
+    <div class="card-header bg-white py-3">
+        <h5 class="mb-0"><i class="fas fa-list-alt me-2 text-warning"></i>Daftar Backorder (Menunggu Stok)</h5>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-hover table-striped mb-0 align-middle">
+            <thead class="table-light">
+                <tr>
+                    <th>Tanggal</th>
+                    <th>Pelanggan</th>
+                    <th>Barang</th>
+                    <th>Jumlah Pesan</th>
+                    <th>Stok Tersedia</th>
+                    <th class="text-end">Aksi</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for bo in backorders %}
+                <tr>
+                    <td>{{ bo.tanggal.strftime('%d-%m-%Y') }}</td>
+                    <td class="fw-bold">{{ bo.pelanggan }}</td>
+                    <td>{{ bo.barang.nama_barang }}</td>
+                    <td><span class="badge bg-warning text-dark">{{ bo.jumlah }}</span></td>
+                    <td>
+                        {% if bo.barang.stok >= bo.jumlah %}
+                            <span class="badge bg-success">{{ bo.barang.stok }} (Cukup)</span>
+                        {% else %}
+                            <span class="badge bg-danger">{{ bo.barang.stok }} (Kurang)</span>
+                        {% endif %}
+                    </td>
+                    <td class="text-end">
+                        {% if bo.barang.stok >= bo.jumlah %}
+                        <form action="{{ url_for('proses_backorder', id=bo.id) }}" method="POST" class="d-inline">
+                            <button type="submit" class="btn btn-success btn-sm" title="Proses Pesanan"><i class="fas fa-check me-1"></i> Selesai</button>
+                        </form>
+                        {% else %}
+                        <button class="btn btn-secondary btn-sm" disabled title="Stok belum cukup"><i class="fas fa-clock me-1"></i> Menunggu</button>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="6" class="text-center py-3 text-muted">Tidak ada pesanan kembali yang pending.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    document.getElementById('addRow').addEventListener('click', function() {
+        var table = document.getElementById('tabelBarang').getElementsByTagName('tbody')[0];
+        var newRow = table.rows[0].cloneNode(true);
+        
+        newRow.querySelectorAll('input').forEach(input => input.value = "1");
+        newRow.querySelectorAll('select').forEach(select => select.value = "");
+
+        var btn = newRow.querySelector('.remove-row');
+        btn.disabled = false;
+        btn.onclick = function() { this.closest('tr').remove(); };
+
+        table.appendChild(newRow);
+    });
+</script>
+{% endblock %}

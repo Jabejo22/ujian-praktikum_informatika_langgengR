@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+
+{% block title %}Penerimaan Barang - GudangPro{% endblock %}
+
+{% block content %}
+<div class="card shadow-sm fade-in">
+    <div class="card-header bg-success text-white">
+        <h5 class="mb-0"><i class="fas fa-truck-loading me-2"></i>Form Penerimaan Barang</h5>
+    </div>
+    <div class="card-body">
+        <form method="POST">
+            <div class="row mb-4">
+                <div class="col-md-6">
+                    <label class="form-label fw-bold">Tanggal Penerimaan</label>
+                    <input type="date" name="tanggal" class="form-control" required value="{{ now }}">
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label fw-bold">Keterangan / No. Surat Jalan</label>
+                    <input type="text" name="keterangan" class="form-control" placeholder="Opsional">
+                </div>
+            </div>
+
+            <h6 class="fw-bold mb-3">Daftar Barang Masuk</h6>
+            <div class="table-responsive mb-3">
+                <table class="table table-bordered align-middle" id="tabelBarang">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Nama Barang</th>
+                            <th width="150">Jumlah Diterima</th>
+                            <th width="50" class="text-center">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>
+                                <select name="barang_id[]" class="form-select" required>
+                                    <option value="">-- Pilih Barang --</option>
+                                    {% for barang in barang_list %}
+                                    <option value="{{ barang.id }}">{{ barang.nama_barang }} (Stok Saat Ini: {{ barang.stok }})</option>
+                                    {% endfor %}
+                                </select>
+                            </td>
+                            <td>
+                                <input type="number" name="jumlah[]" class="form-control" min="1" value="1" required>
+                            </td>
+                            <td class="text-center">
+                                <button type="button" class="btn btn-danger btn-sm remove-row" disabled><i class="fas fa-trash"></i></button>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            
+            <button type="button" class="btn btn-outline-success btn-sm mb-4" id="addRow">
+                <i class="fas fa-plus me-1"></i> Tambah Baris
+            </button>
+
+            <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                <a href="{{ url_for('dashboard') }}" class="btn btn-outline-secondary me-md-2">Batal</a>
+                <button type="submit" class="btn btn-success px-4">Simpan Penerimaan</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    document.getElementById('addRow').addEventListener('click', function() {
+        var table = document.getElementById('tabelBarang').getElementsByTagName('tbody')[0];
+        var newRow = table.rows[0].cloneNode(true);
+        
+        // Reset nilai input di baris baru
+        newRow.querySelectorAll('input').forEach(input => input.value = "1");
+        newRow.querySelectorAll('select').forEach(select => select.value = "");
+
+        // Aktifkan tombol hapus
+        var btn = newRow.querySelector('.remove-row');
+        btn.disabled = false;
+        btn.onclick = function() { this.closest('tr').remove(); };
+
+        table.appendChild(newRow);
+    });
+</script>
+{% endblock %}

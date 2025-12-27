@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+
+{% block title %}Edit Barang - GudangPro{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card shadow-sm">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0"><i class="fas fa-edit me-2"></i>Edit Barang</h5>
+            </div>
+            <div class="card-body">
+                <form method="POST" autocomplete="off">
+                    <div class="mb-3">
+                        <label class="form-label">Nama Barang</label>
+                        <input type="text" name="nama" class="form-control" value="{{ barang.nama_barang }}" required>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Kategori</label>
+                            <select name="kategori_id" class="form-select">
+                                <option value="">-- Pilih Kategori --</option>
+                                {% for kat in kategori_list %}
+                                <option value="{{ kat.id }}" {% if barang.kategori_id == kat.id %}selected{% endif %}>{{ kat.nama }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Stok</label>
+                        <input type="number" name="stok" class="form-control" value="{{ barang.stok }}" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Harga (Rp)</label>
+                        <input type="number" name="harga" class="form-control" value="{{ barang.harga }}" step="100">
+                    </div>
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-primary">Simpan Perubahan</button>
+                        <a href="{{ url_for('dashboard') }}" class="btn btn-outline-secondary">Batal</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+
+{% block title %}Pesanan Pembelian - GudangPro{% endblock %}
+
+{% block content %}
+<div class="card shadow-sm fade-in">
+    <div class="card-header bg-primary text-white">
+        <h5 class="mb-0"><i class="fas fa-file-invoice-dollar me-2"></i>Buat Pesanan Pembelian</h5>
+    </div>
+    <div class="card-body">
+        <form method="POST">
+            <div class="row mb-4">
+                <div class="col-md-6">
+                    <label class="form-label fw-bold">Supplier</label>
+                    <input type="text" name="supplier" class="form-control" placeholder="Nama Supplier (PT/CV...)" required>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label fw-bold">Tanggal Pesanan</label>
+                    <input type="date" name="tanggal" class="form-control" required>
+                </div>
+            </div>
+
+            <h6 class="fw-bold mb-3">Daftar Barang yang Dibeli</h6>
+            <div class="table-responsive mb-3">
+                <table class="table table-bordered align-middle" id="tabelBarang">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Nama Barang</th>
+                            <th width="150">Jumlah</th>
+                            <th width="50" class="text-center">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>
+                                <select name="barang_id[]" class="form-select" required>
+                                    <option value="">-- Pilih Barang --</option>
+                                    {% for barang in barang_list %}
+                                    <option value="{{ barang.id }}">{{ barang.nama_barang }} (Stok: {{ barang.stok }})</option>
+                                    {% endfor %}
+                                </select>
+                            </td>
+                            <td>
+                                <input type="number" name="jumlah[]" class="form-control" min="1" value="1" required>
+                            </td>
+                            <td class="text-center">
+                                <button type="button" class="btn btn-danger btn-sm remove-row" disabled><i class="fas fa-trash"></i></button>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            
+            <button type="button" class="btn btn-success btn-sm mb-4" id="addRow">
+                <i class="fas fa-plus me-1"></i> Tambah Baris
+            </button>
+
+            <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                <a href="{{ url_for('dashboard') }}" class="btn btn-outline-secondary me-md-2">Batal</a>
+                <button type="submit" class="btn btn-primary px-4">Simpan Pesanan</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Riwayat PO Terakhir -->
+<div class="card shadow-sm mt-4 fade-in">
+    <div class="card-header bg-white py-3">
+        <h5 class="mb-0"><i class="fas fa-history me-2 text-primary"></i>Riwayat Pesanan Pembelian Terakhir</h5>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-hover table-striped mb-0 align-middle">
+            <thead class="table-light">
+                <tr>
+                    <th>Tanggal</th>
+                    <th>Supplier</th>
+                    <th>Detail Barang</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for po in riwayat_po %}
+                <tr>
+                    <td>{{ po.tanggal.strftime('%d-%m-%Y') }}</td>
+                    <td class="fw-bold">{{ po.supplier }}</td>
+                    <td>{{ po.items_summary }}</td>
+                    <td><span class="badge bg-info text-dark">{{ po.status }}</span></td>
+                </tr>
+                {% else %}
+                <tr><td colspan="4" class="text-center text-muted py-3">Belum ada pesanan pembelian.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    document.getElementById('addRow').addEventListener('click', function() {
+        var table = document.getElementById('tabelBarang').getElementsByTagName('tbody')[0];
+        var newRow = table.rows[0].cloneNode(true);
+        
+        // Reset nilai input di baris baru
+        newRow.querySelectorAll('input').forEach(input => input.value = "1");
+        newRow.querySelectorAll('select').forEach(select => select.value = "");
+
+        // Aktifkan tombol hapus
+        var btn = newRow.querySelector('.remove-row');
+        btn.disabled = false;
+        btn.onclick = function() { this.closest('tr').remove(); };
+
+        table.appendChild(newRow);
+    });
+</script>
+{% endblock %}

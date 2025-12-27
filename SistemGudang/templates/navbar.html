@@ -1,0 +1,20 @@
+<nav class="navbar">
+    <div class="navbar-left">
+        <a href="{{ url_for('dashboard') }}" class="navbar-brand">Sistem Gudang</a>
+        <div class="navbar-links">
+            <a href="{{ url_for('dashboard') }}" class="{{ 'active' if request.endpoint == 'dashboard' else '' }}">Dashboard</a>
+            {% if current_user.role == 'admin' %}
+                <a href="{{ url_for('kelola_kategori') }}" class="{{ 'active' if request.endpoint == 'kelola_kategori' else '' }}">Kategori</a>
+                <a href="{{ url_for('kelola_users') }}" class="{{ 'active' if request.endpoint == 'kelola_users' else '' }}">Users</a>
+            {% endif %}
+        </div>
+    </div>
+    
+    <div class="navbar-right">
+        <span class="user-greeting">
+            Hi, <strong>{{ current_user.username }}</strong>
+            <span class="badge badge-{{ current_user.role }}">{{ current_user.role }}</span>
+        </span>
+        <a href="{{ url_for('logout') }}" class="btn-logout">Logout</a>
+    </div>
+</nav>

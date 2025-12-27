@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+
+{% block title %}Transaksi Barang - GudangPro{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card shadow-sm">
+            <div class="card-header {{ 'bg-success' if jenis == 'masuk' else 'bg-warning' }} text-white">
+                <h5 class="mb-0">
+                    <i class="fas {{ 'fa-plus-circle' if jenis == 'masuk' else 'fa-minus-circle' }} me-2"></i>
+                    Form Barang {{ jenis|title }}
+                </h5>
+            </div>
+            <div class="card-body">
+                <p class="lead">Barang: <strong>{{ barang.nama_barang }}</strong></p>
+                <p>Stok Saat Ini: <span class="badge bg-secondary">{{ barang.stok }}</span></p>
+                <hr>
+                <form method="POST">
+                    <div class="mb-3">
+                        <label for="jumlah" class="form-label fw-bold">Jumlah {{ jenis|title }}</label>
+                        <input type="number" class="form-control form-control-lg" id="jumlah" name="jumlah" required min="1" {% if jenis == 'keluar' %}max="{{ barang.stok }}"{% endif %} autofocus>
+                        {% if jenis == 'keluar' %}
+                        <div class="form-text text-danger">Maksimal: {{ barang.stok }}</div>
+                        {% endif %}
+                    </div>
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn {{ 'btn-success' if jenis == 'masuk' else 'btn-warning' }} btn-lg">
+                            Simpan Transaksi
+                        </button>
+                        <a href="{{ url_for('dashboard') }}" class="btn btn-outline-secondary">Batal</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

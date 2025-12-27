@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+
+{% block title %}Kelola Pengguna - GudangPro{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center fade-in">
+    <!-- Form Tambah User -->
+    <div class="col-md-4 mb-4">
+        <div class="card shadow-sm h-100">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0"><i class="fas fa-user-plus me-2"></i>Tambah Pengguna</h5>
+            </div>
+            <div class="card-body">
+                <form method="POST">
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Username</label>
+                        <input type="text" name="username" class="form-control" placeholder="Username" required autocomplete="off">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Password</label>
+                        <input type="password" name="password" class="form-control" placeholder="Password" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Role (Peran)</label>
+                        <select name="role" class="form-select" required>
+                            <option value="staff">Staff</option>
+                            <option value="admin">Admin</option>
+                        </select>
+                        <div class="form-text">Admin memiliki akses penuh, Staff terbatas.</div>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="fas fa-save me-1"></i> Buat User
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tabel Daftar User -->
+    <div class="col-md-8">
+        <div class="card shadow-sm">
+            <div class="card-header bg-white py-3">
+                <h5 class="mb-0"><i class="fas fa-users-cog me-2 text-primary"></i>Daftar Pengguna</h5>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover table-striped mb-0 align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>ID</th>
+                            <th>Username</th>
+                            <th>Role</th>
+                            <th class="text-end">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for user in users %}
+                        <tr>
+                            <td>{{ user.id }}</td>
+                            <td class="fw-bold">{{ user.username }}</td>
+                            <td>
+                                {% if user.role == 'admin' %}
+                                <span class="badge bg-dark">Admin</span>
+                                {% else %}
+                                <span class="badge bg-info text-dark">Staff</span>
+                                {% endif %}
+                            </td>
+                            <td class="text-end">
+                                {% if user.id != current_user.id %}
+                                <form action="{{ url_for('hapus_user', id=user.id) }}" method="POST" class="d-inline" onsubmit="return confirm('Yakin ingin menghapus user ini?');">
+                                    <button type="submit" class="btn btn-danger btn-sm" title="Hapus"><i class="fas fa-trash"></i></button>
+                                </form>
+                                {% else %}
+                                <span class="badge bg-secondary">Akun Anda</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="4" class="text-center py-4 text-muted">Belum ada user lain.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

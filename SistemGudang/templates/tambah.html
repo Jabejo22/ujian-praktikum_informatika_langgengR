@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+
+{% block title %}Tambah Barang - GudangPro{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card shadow-sm">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0"><i class="fas fa-plus-circle me-2"></i>Tambah Barang Baru</h5>
+            </div>
+            <div class="card-body">
+                <form method="POST" autocomplete="off">
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Nama Barang</label>
+                        <input type="text" name="nama" class="form-control" placeholder="Contoh: Laptop Asus" required autofocus>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">Kategori</label>
+                            <select name="kategori_id" class="form-select">
+                                <option value="">-- Pilih Kategori --</option>
+                                {% for kat in kategori_list %}
+                                <option value="{{ kat.id }}">{{ kat.nama }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">Stok Awal</label>
+                            <input type="number" name="stok" id="stok" class="form-control" value="0" min="0" required oninput="hitungTotal()">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">Harga (Rp)</label>
+                            <input type="number" name="harga" id="harga" class="form-control" value="0" min="0" step="100" required oninput="hitungTotal()">
+                            <div class="form-text text-end text-success fw-bold" id="totalAset">Total: Rp 0</div>
+                        </div>
+                    </div>
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-primary">Simpan Barang</button>
+                        <a href="{{ url_for('dashboard') }}" class="btn btn-outline-secondary">Batal</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function hitungTotal() {
+        const stok = document.getElementById('stok').value || 0;
+        const harga = document.getElementById('harga').value || 0;
+        const total = stok * harga;
+        // Format ke Rupiah
+        document.getElementById('totalAset').innerText = 'Total: Rp ' + new Intl.NumberFormat('id-ID').format(total);
+    }
+</script>
+{% endblock %}
